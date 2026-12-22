@@ -26,12 +26,12 @@ with st.sidebar:
     st.markdown("### ➤ Patient Visit Info")
     st.divider()
 
-    st.markdown("** Month of Clinical Visit**")
+    st.markdown("**Month of Clinical Visit**")
     st.markdown("E.g., if this is the 6th month since your first evaluation, enter 6")
     visit_month = st.number_input("Enter month (0–24)", min_value=0, max_value=24, value=0)
     st.divider()
 
-    st.markdown("** UPDRS Part 2: Daily Living Difficulty**")
+    st.markdown("**UPDRS Part 2: Daily Living Difficulty**")
     st.markdown("""
     How difficult is it for the patient to perform daily activities like:
     - Eating
@@ -44,7 +44,7 @@ with st.sidebar:
     updrs_2 = st.number_input("Enter UPDRS Part 2 Score", min_value=0.0, max_value=52.0, value=0.0)
     st.divider()
 
-    st.markdown("** UPDRS Part 3: Motor Examination**")
+    st.markdown("**UPDRS Part 3: Motor Examination**")
     st.markdown("""
     This score reflects physical motor symptoms such as:
     - Tremors
@@ -70,13 +70,18 @@ with st.sidebar:
     updrs_4 = st.number_input("Enter UPDRS Part 4 Score", min_value=0.0, max_value=24.0, value=0.0)
     st.divider()
 
+    updrs_1_prev = st.number_input(
+        "Last UPDRS-1 score (0 if first visit)", min_value=0.0, max_value=52.0, value=0.0
+    )
+    st.divider()
+
 # -------------------------
 # Expected training columns
 # -------------------------
 with open("models/updrs1_feature_columns.pkl", "rb") as f:
     expected_columns = joblib.load(f)
 
-def generate_features(month, u2, u3, u4):
+def generate_features(month, u2, u3, u4, u1_prev):
     df = pd.DataFrame({
         "visit_month": [month],
         "updrs_2": [u2],
@@ -91,7 +96,7 @@ def generate_features(month, u2, u3, u4):
         "visit_squared": [month**2],
         "updrs_2_roll3": [u2],
         "updrs_3_roll3": [u3],
-        "updrs_1_roll3": [u2 + u3 + u4],
+        "updrs_1_prev_roll3": [u1_prev],
         "interaction_234": [u2 * u3 * u4],
         "updrs_3_squared": [u3**2],
         "updrs_4_squared": [u4**2],
@@ -175,9 +180,9 @@ if page == "Predictor":
 
     prediction_df = pd.DataFrame()
     for month in future_months:
-        feats = generate_features(month, updrs_2, updrs_3, updrs_4)
+        feats = generate_features(month, updrs_2, updrs_3, updrs_4, updrs_1_prev)
         dmatrix = xgb.DMatrix(feats)
-        pred = float(model.predict(dmatrix)[0])
+        pred = max(0.0, float(model.predict(dmatrix)[0]))
         feats["updrs_1_pred"] = pred
         feats["visit_month"] = month
         prediction_df = pd.concat([prediction_df, feats], ignore_index=True)
@@ -243,9 +248,9 @@ if page == "Predictor":
 elif page == "Progression Insight":
     st.title("Parkinson's Progression Insight")
 
-    feats = generate_features(visit_month, updrs_2, updrs_3, updrs_4)
+    feats = generate_features(visit_month, updrs_2, updrs_3, updrs_4, updrs_1_prev)
     dmatrix = xgb.DMatrix(feats)
-    pred_score = float(model.predict(dmatrix)[0])
+    pred_score = max(0.0, float(model.predict(dmatrix)[0]))
 
     st.markdown("### Predicted Current UPDRS_1 Score:")
     st.markdown(

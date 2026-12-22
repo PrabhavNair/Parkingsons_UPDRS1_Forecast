@@ -1,0 +1,13 @@
+{
+  "rmse": 2.7165669413167923,
+  "r2": 0.6423988938331604,
+  "best_params": {
+    "colsample_bytree": 0.8,
+    "learning_rate": 0.03,
+    "max_depth": 3,
+    "n_estimators": 200,
+    "subsample": 1.0
+  },
+  "test_set_rows": 538,
+  "test_set_patients": 50
+}
