@@ -175,7 +175,7 @@ def generate_pdf_report(input_data, line_df, recommendation_text):
 if page == "Predictor":
     st.title("Parkinson's Progression Predictor")
 
-    months_to_simulate = st.sidebar.slider("Months to Simulate", 0, 24, 12)
+    months_to_simulate = st.sidebar.slider("Months to Simulate", 1, 24, 12)
     future_months = [visit_month + i for i in range(1, months_to_simulate + 1)]
 
     prediction_df = pd.DataFrame()
@@ -217,7 +217,7 @@ if page == "Predictor":
         yaxis_title="Predicted UPDRS_1",
         template="plotly_dark"
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     # ------- PDF download for the Predictor page (multi-month series) -------
     input_data = {
