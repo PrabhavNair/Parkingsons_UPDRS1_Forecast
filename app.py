@@ -123,12 +123,21 @@ def generate_pdf_report(input_data, line_df, recommendation_text):
     input_data: dict with Month, UPDRS_2, UPDRS_3, UPDRS_4, Final_UPDRS_1
     line_df: DataFrame with columns ['visit_month','updrs_1_pred'] for the chart
     """
+    first_month = line_df["visit_month"].iloc[0]
+    last_month = line_df["visit_month"].iloc[-1]
+    # a projection starts after the current visit; the Insight page sends the visit itself
+    is_projection = first_month > input_data["Month"]
+
     # Plot the line using matplotlib (white background)
     plt.figure(figsize=(6.5, 3.5), dpi=150)
     plt.plot(line_df["visit_month"], line_df["updrs_1_pred"], marker='o')
-    plt.title("Future UPDRS-1 Predictions")
+    if is_projection:
+        plt.title(f"Projected UPDRS-1, months {first_month} to {last_month}")
+    else:
+        plt.title(f"Predicted UPDRS-1 at month {last_month}")
     plt.xlabel("Month")
     plt.ylabel("Predicted UPDRS-1")
+    plt.ylim(0, max(15, line_df["updrs_1_pred"].max() + 5))
     plt.grid(True, alpha=0.3) 
     plot_path = tempfile.NamedTemporaryFile(delete=False, suffix=".png").name
     plt.savefig(plot_path, bbox_inches="tight")
@@ -145,7 +154,7 @@ def generate_pdf_report(input_data, line_df, recommendation_text):
     pdf.cell(0, 8, f"UPDRS_2: {input_data.get('UPDRS_2', 'N/A')}", ln=True)
     pdf.cell(0, 8, f"UPDRS_3: {input_data.get('UPDRS_3', 'N/A')}", ln=True)
     pdf.cell(0, 8, f"UPDRS_4: {input_data.get('UPDRS_4', 'N/A')}", ln=True)
-    pdf.cell(0, 8, f"Predicted UPDRS-1 after 12 months: {input_data.get('Final_UPDRS_1', 'N/A')}", ln=True)
+    pdf.cell(0, 8, f"Predicted UPDRS-1 at month {last_month}: {input_data.get('Final_UPDRS_1', 'N/A')}", ln=True)
 
     pdf.ln(4)
     pdf.set_font("Arial", 'B', 14)
@@ -153,6 +162,9 @@ def generate_pdf_report(input_data, line_df, recommendation_text):
 
     # Insert chart
     pdf.image(plot_path, w=170)
+    if is_projection:
+        pdf.set_font("Arial", 'I', 10)
+        pdf.multi_cell(0, 6, "Projection holds the entered Part 2 to 4 scores constant; it shows the effect of time only.")
 
     pdf.ln(4)
     pdf.set_font("Arial", 'B', 14)
