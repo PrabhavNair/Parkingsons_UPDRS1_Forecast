@@ -126,9 +126,9 @@ def generate_pdf_report(input_data, line_df, recommendation_text):
     # Plot the line using matplotlib (white background)
     plt.figure(figsize=(6.5, 3.5), dpi=150)
     plt.plot(line_df["visit_month"], line_df["updrs_1_pred"], marker='o')
-    plt.title("Future UPDRS_1 Predictions")
+    plt.title("Future UPDRS-1 Predictions")
     plt.xlabel("Month")
-    plt.ylabel("Predicted UPDRS_1")
+    plt.ylabel("Predicted UPDRS-1")
     plt.grid(True, alpha=0.3) 
     plot_path = tempfile.NamedTemporaryFile(delete=False, suffix=".png").name
     plt.savefig(plot_path, bbox_inches="tight")
@@ -145,11 +145,11 @@ def generate_pdf_report(input_data, line_df, recommendation_text):
     pdf.cell(0, 8, f"UPDRS_2: {input_data.get('UPDRS_2', 'N/A')}", ln=True)
     pdf.cell(0, 8, f"UPDRS_3: {input_data.get('UPDRS_3', 'N/A')}", ln=True)
     pdf.cell(0, 8, f"UPDRS_4: {input_data.get('UPDRS_4', 'N/A')}", ln=True)
-    pdf.cell(0, 8, f"Predicted UPDRS_1 after 12 months: {input_data.get('Final_UPDRS_1', 'N/A')}", ln=True)
+    pdf.cell(0, 8, f"Predicted UPDRS-1 after 12 months: {input_data.get('Final_UPDRS_1', 'N/A')}", ln=True)
 
     pdf.ln(4)
     pdf.set_font("Arial", 'B', 14)
-    pdf.cell(0, 10, "UPDRS_1 Future Prediction Chart", ln=True)
+    pdf.cell(0, 10, "UPDRS-1 Future Prediction Chart", ln=True)
 
     # Insert chart
     pdf.image(plot_path, w=170)
@@ -207,7 +207,7 @@ if page == "Predictor":
 
     st.markdown("#### What does this mean?")
     st.markdown("""
-    - **UPDRS_1** measures non-motor symptoms like cognition, mood, and sleep disturbances.
+    - **UPDRS-1** measures non-motor symptoms like cognition, mood, and sleep disturbances.
     - A score above **25** suggests significant mental/cognitive impairment.
     - To help yourself: maintain consistent follow-ups, consider non-pharmacological therapy (CBT, memory support), and review medications with your neurologist.
     """)
@@ -218,12 +218,13 @@ if page == "Predictor":
         y=prediction_df["updrs_1_pred"],
         mode='lines+markers',
         marker=dict(size=8),
-        hovertemplate='Month %{x}: UPDRS_1 Score %{y:.2f}<extra></extra>'
+        hovertemplate='Month %{x}: UPDRS-1 Score %{y:.2f}<extra></extra>'
     ))
     fig.update_layout(
         title=f"Projected UPDRS-1, months {future_months[0]} to {future_months[-1]}",
         xaxis_title="Month",
-        yaxis_title="Predicted UPDRS_1",
+        yaxis_title="Predicted UPDRS-1",
+        yaxis_range=[0, max(15, prediction_df["updrs_1_pred"].max() + 5)],
         template="plotly_dark"
     )
     st.plotly_chart(fig, width="stretch")
@@ -262,7 +263,7 @@ elif page == "Progression Insight":
     dmatrix = xgb.DMatrix(feats)
     pred_score = max(0.0, float(model.predict(dmatrix)[0]))
 
-    st.markdown("### Predicted Current UPDRS_1 Score:")
+    st.markdown("### Predicted Current UPDRS-1 Score:")
     st.markdown(
         f"<span style='font-size: 24px; color: lightblue;'><strong>{pred_score:.2f}</strong></span>",
         unsafe_allow_html=True
