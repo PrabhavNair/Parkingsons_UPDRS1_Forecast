@@ -10,18 +10,19 @@ Predicts a patient's UPDRS Part I score (non-motor symptoms: mood, cognition, sl
 
 Evaluated on **538 visits from 50 patients the model never saw** during training.
 
-| Version | RMSE | R² |
-|---|---|---|
-| Original (leaky, see below) | 2.28 | 0.833 |
-| **Current (patient-held-out)** | **2.72** | **0.642** |
-| Baseline: repeat the mean of the patient's last 3 UPDRS-I scores | 2.87 | n/a |
+| Version                                                          | RMSE     | R²        |
+| ---------------------------------------------------------------- | -------- | --------- |
+| Original (leaky, see below)                                      | 2.28     | 0.833     |
+| **Current (patient-held-out)**                                   | **2.72** | **0.642** |
+| Baseline: repeat the mean of the patient's last 3 UPDRS-I scores | 2.87     | n/a       |
 
 ![Predicted vs actual](images/pred_vs_actual.png)
 
 ### What changed, and why the score dropped
+
 The first version scored R² 0.83, but that number was inflated by two kinds of leakage:
 
-1. **Target leakage.** A rolling-average feature included the current visit's UPDRS-I, which is the value being predicted. It now uses only the patient's *previous* visits.
+1. **Target leakage.** A rolling-average feature included the current visit's UPDRS-I, which is the value being predicted. It now uses only the patient's _previous_ visits.
 2. **Patient leakage.** Rows were split randomly, so the same patient appeared in both training and test. The split and cross-validation are now grouped by patient (`GroupShuffleSplit`, `GroupKFold`).
 
 Rolling features and missing-value filling were also moved to work within each patient instead of across the whole table. After the fixes, R² is 0.64, and that's the honest number.
@@ -55,9 +56,11 @@ To retrain: put `train_clinical_data.csv` in the folder and run `python train_up
 - The app holds the entered scores fixed across simulated months, so the projection mainly reflects the effect of time, not a full progression model.
 
 ## Also in this repo
+
 - `train_updrs2_model.py`: UPDRS Part II regressor.
 - `train_updrs3_classifier.py`: next-visit UPDRS Part III forecaster with patient-grouped evaluation.
 
 ## Next steps
-- A true next-visit UPDRS-I forecaster (a quick test gave R² of about 0.67 on held-out patients).
+
+- A true next-visit UPDRS-I forecaster.
 - Add the protein and peptide data from the same dataset.
