@@ -175,7 +175,16 @@ def generate_pdf_report(input_data, line_df, recommendation_text):
 if page == "Predictor":
     st.title("Parkinson's Progression Predictor")
 
-    months_to_simulate = st.sidebar.slider("Months to Simulate", 1, 24, 12)
+    max_months = 24 - visit_month
+    if max_months < 1:
+        st.info("Projection isn't available beyond month 24.")
+        st.stop()
+    if max_months == 1:
+        # st.slider needs min < max, so there is nothing to choose here
+        months_to_simulate = 1
+        st.sidebar.markdown("Months to Simulate: 1")
+    else:
+        months_to_simulate = st.sidebar.slider("Months to Simulate", 1, max_months, min(12, max_months))
     future_months = [visit_month + i for i in range(1, months_to_simulate + 1)]
 
     prediction_df = pd.DataFrame()
@@ -189,7 +198,7 @@ if page == "Predictor":
 
     final_score = float(prediction_df["updrs_1_pred"].iloc[-1])
 
-    st.markdown(f"### Predicted UPDRS_1 Score after {months_to_simulate} months:")
+    st.markdown(f"### Predicted UPDRS-1 at month {visit_month + months_to_simulate}")
     st.markdown(
         f"<span style='font-size: 24px; color: lightgreen;'><strong>{final_score:.2f}</strong></span>",
         unsafe_allow_html=True
@@ -212,12 +221,13 @@ if page == "Predictor":
         hovertemplate='Month %{x}: UPDRS_1 Score %{y:.2f}<extra></extra>'
     ))
     fig.update_layout(
-        title="Future UPDRS_1 Predictions",
+        title=f"Projected UPDRS-1, months {future_months[0]} to {future_months[-1]}",
         xaxis_title="Month",
         yaxis_title="Predicted UPDRS_1",
         template="plotly_dark"
     )
     st.plotly_chart(fig, width="stretch")
+    st.caption("Projection holds the entered Part 2 to 4 scores constant; it shows the effect of time only.")
 
     # ------- PDF download for the Predictor page (multi-month series) -------
     input_data = {
